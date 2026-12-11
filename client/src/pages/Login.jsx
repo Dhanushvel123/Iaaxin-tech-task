@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
-import { Alert, Box, Button, Paper, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, IconButton, InputAdornment, Paper, TextField, Typography } from '@mui/material';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../api/axios';
+import { Visibility, VisibilityOff } from '@mui/icons-material';
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -12,6 +13,7 @@ export default function Login() {
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState(''); 
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // Already logged in? No reason to see the login form.
   if (user) return <Navigate to="/dashboard" replace />;
@@ -55,10 +57,25 @@ export default function Login() {
             error={Boolean(errors.email)} helperText={errors.email}
           />
           <TextField
-            label="Password" name="password" type="password" fullWidth margin="normal"
-            value={form.password} onChange={handleChange}
-            error={Boolean(errors.password)} helperText={errors.password}
-          />
+  label="Password" name="password" fullWidth margin="normal"
+  type={showPassword ? 'text' : 'password'}
+  value={form.password} onChange={handleChange}
+  error={Boolean(errors.password)} helperText={errors.password}
+  InputProps={{
+    endAdornment: (
+      <InputAdornment position="end">
+        <IconButton
+          aria-label={showPassword ? 'Hide password' : 'Show password'}
+          onClick={() => setShowPassword((prev) => !prev)}
+          onMouseDown={(e) => e.preventDefault()} // keeps the cursor in the field
+          edge="end"
+        >
+          {showPassword ? <VisibilityOff /> : <Visibility />}
+        </IconButton>
+      </InputAdornment>
+    ),
+  }}
+/>
           <Button type="submit" variant="contained" fullWidth sx={{ mt: 2 }} disabled={submitting}>
             {submitting ? 'Logging in...' : 'Login'}
           </Button>
